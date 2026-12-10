@@ -88,7 +88,10 @@ class BatchPredictRequest(BaseModel):
     """Batch prediction request schema."""
 
     texts: List[str] = Field(
-        ..., min_items=1, description="List of text reviews to classify"
+        ...,
+        min_length=1,
+        max_length=64,
+        description="List of text reviews to classify (1 to 64 items)",
     )
 
 
@@ -140,7 +143,7 @@ def predict_sentiment(request: PredictRequest):
     global explainer
     if explainer is None:
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Model is uninitialized. Train the model first.",
         )
 
@@ -178,7 +181,7 @@ def predict_sentiment_batch(request: BatchPredictRequest):
     global explainer
     if explainer is None:
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Model is uninitialized. Train the model first.",
         )
 
